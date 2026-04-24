@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Certification Platform | Catalog{% endblock %}
+
+{% block body %}
+    <main class="page">
+        <section class="hero">
+            <div class="eyebrow">Certification and Education Platform</div>
+            <h1>Certification journeys for teams and professionals</h1>
+            <p>
+                Explore instructor-led training, certification preparation, and renewal programs
+                delivered through one consistent learning platform.
+            </p>
+        </section>
+
+        <section class="catalog" aria-label="Learning paths">
+            {% for path in paths %}
+                <article class="card" data-learning-path-card>
+                    <div class="card__meta">{{ path.category }}</div>
+                    <h2>{{ path.title }}</h2>
+                    <p>{{ path.description }}</p>
+                    <dl class="stats">
+                        <div>
+                            <dt>Format</dt>
+                            <dd>{{ path.format }}</dd>
+                        </div>
+                        <div>
+                            <dt>Duration</dt>
+                            <dd>{{ path.duration }}</dd>
+                        </div>
+                        <div>
+                            <dt>Next Step</dt>
+                            <dd>{{ path.nextStep }}</dd>
+                        </div>
+                    </dl>
+                </article>
+            {% endfor %}
+        </section>
+    </main>
+{% endblock %}

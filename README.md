@@ -1,31 +1,50 @@
-# Symfony Workshop Code
+# Certification Platform
 
-Pierwszy inkrement repo przygotowuje tylko kontrakt runtime pod szkolenie. Na tym etapie mamy:
+Symfony 7.4 application for a certification and education platform. The repository currently provides the application runtime, local development environment, and the first project bootstrap needed to build the domain modules.
 
-- Symfony 7.4 skeleton,
-- Docker Compose z `l3l0/php:8.5-apache-bookworm`,
-- PostgreSQL `18.3`,
-- `Makefile` do codziennej pracy,
-- prosty smoke HTTP i smoke DB.
+## Stack
 
-## Wymagania
+- Symfony `7.4`
+- PHP `8.5` on `l3l0/php:8.5-apache-bookworm`
+- PostgreSQL `18.3`
+- Docker Compose
+- Makefile-based local workflow
 
-- Docker 28+ albo porownywalnie aktualna stabilna wersja,
-- Docker Compose v2,
-- mozliwosc uruchamiania `docker` z terminala.
+## Requirements
 
-## Szybki start
+- Docker 28+ or a comparable current stable release
+- Docker Compose v2
+- access to the `docker` CLI from the local shell
+
+## Getting Started
+
+Running `make` with no target bootstraps the whole local environment:
 
 ```bash
-make start
+make
+```
+
+This command:
+
+1. builds the application image,
+2. starts the application and database containers,
+3. installs Composer dependencies inside the running application container.
+
+After the bootstrap:
+
+```bash
 make about
 make db-ready
 make health
+make test
 ```
 
-Domyslny adres aplikacji: `http://localhost:8080`.
+Default endpoints:
 
-## Najczestsze komendy
+- application: `http://localhost:8080`
+- PostgreSQL: `localhost:54329`
+
+## Common Commands
 
 ```bash
 make help
@@ -33,24 +52,30 @@ make bash
 make bash-root
 make console ARGS='list'
 make logs
+make test
 make reset-db
 make down
 ```
 
-## Notatki techniczne
+## Development Notes
 
-- `make start` najpierw podnosi uslugi, a potem wykonuje `composer install` wewnatrz dzialajacego kontenera aplikacji.
-- Build przekazuje aktualne hostowe `UID/GID`, zeby Apache i CLI pracowaly na plikach bez typowych problemow z uprawnieniami.
-- `DATABASE_URL` jest ustawiony z gory pod kontener `database`, ale Doctrine dojdzie dopiero w kolejnym module.
-- `public/healthz.txt` istnieje tylko jako infrastrukturalny smoke endpoint dla tego kroku.
-- `make reset-db` usuwa kontenery i named volume PostgreSQL, gdy potrzebny jest czysty stan cwiczen.
+- The application container runs Apache with `public/` as the document root.
+- Host `UID/GID` is passed into the build so the container can work on mounted files without the usual ownership drift.
+- `DATABASE_URL` is already wired to the local PostgreSQL container.
+- `public/healthz.txt` is a simple infrastructure smoke endpoint for runtime verification.
+- `make reset-db` removes containers together with the PostgreSQL named volume when a clean local state is needed.
+- `make test` runs the current PHPUnit suite inside the application container.
 
-## Zmiana portow
+## Port Overrides
 
-Mozesz nadpisac port HTTP lub port PostgreSQL przez zmienne srodowiskowe eksportowane w shellu:
+You can override the default HTTP or PostgreSQL ports by exporting environment variables before starting the stack:
 
 ```bash
 export APP_HTTP_PORT=8081 DATABASE_PORT=54330
-make start
+make
 make health
 ```
+
+## Additional Docs
+
+- project-specific training notes: [TRAINING_NOTES.md](TRAINING_NOTES.md)

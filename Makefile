@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-.DEFAULT_GOAL := help
+.DEFAULT_GOAL := start
 
 UID := $(shell id -u)
 GID := $(shell id -g)
@@ -11,7 +11,7 @@ EXEC_APP ?= $(DOCKER_COMPOSE) exec -u www-data $(APP_SERVICE)
 EXEC_DB ?= $(DOCKER_COMPOSE) exec $(DB_SERVICE)
 ARGS ?= about
 
-.PHONY: about bash bash-root build composer-install composer-update console db-ready db-shell down health help logs ps reset-db restart start up
+.PHONY: about bash bash-root build composer-install composer-update console db-ready db-shell down health help logs phpunit ps reset-db restart start test up
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "}; /^[a-zA-Z0-9_.-]+:.*## / {printf "\033[1;32m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
@@ -52,6 +52,11 @@ composer-install: ## Install Composer dependencies inside the container
 
 composer-update: ## Update Composer dependencies inside the container
 	$(EXEC_APP) composer update
+
+phpunit: ## Run the PHPUnit test suite
+	$(EXEC_APP) php bin/phpunit
+
+test: phpunit ## Run the current automated tests
 
 db-ready: ## Check PostgreSQL readiness
 	$(EXEC_DB) bash -lc 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
