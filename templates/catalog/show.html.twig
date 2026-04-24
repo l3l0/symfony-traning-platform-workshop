@@ -25,6 +25,10 @@
                     <dd>{{ course.nextStep }}</dd>
                 </div>
             </dl>
+
+            <p>
+                <a class="button-link" href="{{ path('app_course_enrollment_new', {slug: course.slug}) }}">Enroll now</a>
+            </p>
         </section>
     </main>
 {% endblock %}

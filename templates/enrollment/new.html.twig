@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Enroll in {{ course.title }} | Certification Platform{% endblock %}
+
+{% block body %}
+    <main class="page page--narrow">
+        <a class="back-link" href="{{ path('app_catalog_show', {slug: course.slug}) }}">Back to course details</a>
+
+        <section class="hero hero--panel">
+            <div class="eyebrow">Enrollment flow</div>
+            <h1>Enroll in {{ course.title }}</h1>
+            <p class="details-copy">
+                Submit a participant registration and let Symfony Forms handle request mapping,
+                validation, and CSRF protection in one standard flow.
+            </p>
+            <dl class="stats stats--columns">
+                <div>
+                    <dt>Format</dt>
+                    <dd>{{ course.format }}</dd>
+                </div>
+                <div>
+                    <dt>Duration</dt>
+                    <dd>{{ course.duration }}</dd>
+                </div>
+                <div>
+                    <dt>Next Step</dt>
+                    <dd>{{ course.nextStep }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="form-panel">
+            {{ form_start(form, {attr: {class: 'form-grid'}}) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.participantName) }}
+                {{ form_row(form.participantEmail) }}
+                {{ form_row(form.companyName) }}
+                {{ form_row(form.notes) }}
+                {{ form_row(form.acceptedTerms) }}
+
+                <div class="form-actions">
+                    <button class="button-link" type="submit">Submit enrollment</button>
+                </div>
+            {{ form_end(form) }}
+        </section>
+    </main>
+{% endblock %}

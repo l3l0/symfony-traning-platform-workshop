@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Enrollment summary | Certification Platform{% endblock %}
+
+{% block body %}
+    <main class="page page--narrow">
+        <a class="back-link" href="{{ path('app_catalog_show', {slug: enrollment.course.slug}) }}">Back to course details</a>
+
+        <section class="hero hero--panel">
+            <div class="eyebrow">Enrollment completed</div>
+            <h1>{{ enrollment.participantName }} is enrolled</h1>
+            <p class="details-copy">
+                This summary closes the happy path for the workshop: registration stored, mock exam result available,
+                and certificate issued for the participant.
+            </p>
+        </section>
+
+        <section class="summary-grid" aria-label="Enrollment summary">
+            <article class="card">
+                <div class="card__meta">Enrollment</div>
+                <h2>{{ enrollment.course.title }}</h2>
+                <dl class="stats">
+                    <div>
+                        <dt>Participant</dt>
+                        <dd>{{ enrollment.participantName }}</dd>
+                    </div>
+                    <div>
+                        <dt>Email</dt>
+                        <dd>{{ enrollment.participantEmail }}</dd>
+                    </div>
+                    <div>
+                        <dt>Company</dt>
+                        <dd>{{ enrollment.companyName ?: 'Independent participant' }}</dd>
+                    </div>
+                </dl>
+                {% if enrollment.notes %}
+                    <p>{{ enrollment.notes }}</p>
+                {% endif %}
+            </article>
+
+            <article class="card">
+                <div class="card__meta">Exam result</div>
+                <h2>
+                    <span class="status-badge status-badge--success">Passed</span>
+                </h2>
+                <dl class="stats">
+                    <div>
+                        <dt>Score</dt>
+                        <dd>{{ enrollment.examAttempt.score }}%</dd>
+                    </div>
+                    <div>
+                        <dt>Taken at</dt>
+                        <dd>{{ enrollment.examAttempt.takenAt|date('Y-m-d') }}</dd>
+                    </div>
+                    <div>
+                        <dt>Recorded from</dt>
+                        <dd>{{ enrollment.course.title }}</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <article class="card">
+                <div class="card__meta">Certificate</div>
+                <h2>{{ enrollment.certificate.code }}</h2>
+                <dl class="stats">
+                    <div>
+                        <dt>Issued at</dt>
+                        <dd>{{ enrollment.certificate.issuedAt|date('Y-m-d') }}</dd>
+                    </div>
+                    <div>
+                        <dt>Valid until</dt>
+                        <dd>{{ enrollment.certificate.validUntil|date('Y-m-d') }}</dd>
+                    </div>
+                    <div>
+                        <dt>Renewal due at</dt>
+                        <dd>{{ enrollment.certificate.renewalDueAt|date('Y-m-d') }}</dd>
+                    </div>
+                </dl>
+            </article>
+        </section>
+    </main>
+{% endblock %}
