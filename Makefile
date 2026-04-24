@@ -1,0 +1,66 @@
+SHELL := /bin/bash
+.DEFAULT_GOAL := help
+
+UID := $(shell id -u)
+GID := $(shell id -g)
+APP_HTTP_PORT ?= 8080
+DOCKER_COMPOSE ?= HOST_UID=$(UID) HOST_GID=$(GID) docker compose
+APP_SERVICE ?= app
+DB_SERVICE ?= database
+EXEC_APP ?= $(DOCKER_COMPOSE) exec -u www-data $(APP_SERVICE)
+EXEC_DB ?= $(DOCKER_COMPOSE) exec $(DB_SERVICE)
+ARGS ?= about
+
+.PHONY: about bash bash-root build composer-install composer-update console db-ready db-shell down health help logs ps reset-db restart start up
+
+help: ## Show available targets
+	@awk 'BEGIN {FS = ":.*## "}; /^[a-zA-Z0-9_.-]+:.*## / {printf "\033[1;32m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
+
+start: build up composer-install ## Build image, start containers and install dependencies
+
+build: ## Build the workshop containers
+	$(DOCKER_COMPOSE) build
+
+up: ## Start the workshop containers in background
+	$(DOCKER_COMPOSE) up -d --remove-orphans
+
+down: ## Stop the workshop containers
+	$(DOCKER_COMPOSE) down --remove-orphans
+
+restart: down up ## Restart the workshop containers
+
+ps: ## Show container status
+	$(DOCKER_COMPOSE) ps
+
+logs: ## Follow application and database logs
+	$(DOCKER_COMPOSE) logs -f $(APP_SERVICE) $(DB_SERVICE)
+
+bash: ## Open a shell as www-data in the app container
+	$(EXEC_APP) bash
+
+bash-root: ## Open a shell as root in the app container
+	$(DOCKER_COMPOSE) exec $(APP_SERVICE) bash
+
+console: ## Run Symfony console command, use ARGS='about'
+	$(EXEC_APP) php bin/console $(ARGS)
+
+about: ## Show Symfony runtime information
+	$(MAKE) console ARGS='about'
+
+composer-install: ## Install Composer dependencies inside the container
+	$(EXEC_APP) composer install
+
+composer-update: ## Update Composer dependencies inside the container
+	$(EXEC_APP) composer update
+
+db-ready: ## Check PostgreSQL readiness
+	$(EXEC_DB) bash -lc 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+db-shell: ## Open a PostgreSQL shell
+	$(EXEC_DB) bash -lc 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+reset-db: ## Remove containers with PostgreSQL volume for a clean workshop state
+	$(DOCKER_COMPOSE) down -v --remove-orphans
+
+health: ## Smoke-check Apache/docroot via the static health endpoint
+	curl -fsS "http://localhost:$(APP_HTTP_PORT)/healthz.txt"
