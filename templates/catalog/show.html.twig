@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ learningPath.title }} | Certification Platform{% endblock %}
+
+{% block body %}
+    <main class="page page--narrow">
+        <a class="back-link" href="{{ path('app_catalog_index') }}">Back to catalog</a>
+
+        <section class="hero hero--panel">
+            <div class="eyebrow">{{ learningPath.category }}</div>
+            <h1>{{ learningPath.title }}</h1>
+            <p class="details-copy">{{ learningPath.description }}</p>
+
+            <dl class="stats stats--columns">
+                <div>
+                    <dt>Format</dt>
+                    <dd>{{ learningPath.format }}</dd>
+                </div>
+                <div>
+                    <dt>Duration</dt>
+                    <dd>{{ learningPath.duration }}</dd>
+                </div>
+                <div>
+                    <dt>Next Step</dt>
+                    <dd>{{ learningPath.nextStep }}</dd>
+                </div>
+            </dl>
+        </section>
+    </main>
+{% endblock %}

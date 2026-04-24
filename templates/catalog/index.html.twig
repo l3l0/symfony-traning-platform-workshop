@@ -14,25 +14,28 @@
         </section>
 
         <section class="catalog" aria-label="Learning paths">
-            {% for path in paths %}
+            {% for learningPath in learningPaths %}
                 <article class="card" data-learning-path-card>
-                    <div class="card__meta">{{ path.category }}</div>
-                    <h2>{{ path.title }}</h2>
-                    <p>{{ path.description }}</p>
+                    <div class="card__meta">{{ learningPath.category }}</div>
+                    <h2>{{ learningPath.title }}</h2>
+                    <p>{{ learningPath.description }}</p>
                     <dl class="stats">
                         <div>
                             <dt>Format</dt>
-                            <dd>{{ path.format }}</dd>
+                            <dd>{{ learningPath.format }}</dd>
                         </div>
                         <div>
                             <dt>Duration</dt>
-                            <dd>{{ path.duration }}</dd>
+                            <dd>{{ learningPath.duration }}</dd>
                         </div>
                         <div>
                             <dt>Next Step</dt>
-                            <dd>{{ path.nextStep }}</dd>
+                            <dd>{{ learningPath.nextStep }}</dd>
                         </div>
                     </dl>
+                    <p>
+                        <a class="card__link" href="{{ path('app_catalog_show', {slug: learningPath.slug}) }}">View details</a>
+                    </p>
                 </article>
             {% endfor %}
         </section>
