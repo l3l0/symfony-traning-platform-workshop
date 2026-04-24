@@ -30,13 +30,18 @@ This command:
 2. starts the application and database containers,
 3. installs Composer dependencies inside the running application container.
 
+Initialize the development schema and demo catalog data with:
+
+```bash
+make db-init
+```
+
 After the bootstrap:
 
 ```bash
 make about
 make db-ready
 make health
-make test
 ```
 
 Default endpoints:
@@ -52,6 +57,7 @@ make bash
 make bash-root
 make console ARGS='list'
 make logs
+make db-init
 make test
 make reset-db
 make down
@@ -62,9 +68,10 @@ make down
 - The application container runs Apache with `public/` as the document root.
 - Host `UID/GID` is passed into the build so the container can work on mounted files without the usual ownership drift.
 - `DATABASE_URL` is already wired to the local PostgreSQL container.
+- `make db-init` creates the development schema, runs migrations, and loads demo catalog fixtures.
 - `public/healthz.txt` is a simple infrastructure smoke endpoint for runtime verification.
 - `make reset-db` removes containers together with the PostgreSQL named volume when a clean local state is needed.
-- `make test` runs the current PHPUnit suite inside the application container.
+- `make test` prepares the test database and runs the PHPUnit suite inside the application container.
 
 ## Port Overrides
 

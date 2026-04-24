@@ -14,28 +14,33 @@
         </section>
 
         <section class="catalog" aria-label="Learning paths">
-            {% for learningPath in learningPaths %}
-                <article class="card" data-learning-path-card>
-                    <div class="card__meta">{{ learningPath.category }}</div>
-                    <h2>{{ learningPath.title }}</h2>
-                    <p>{{ learningPath.description }}</p>
+            {% for course in courses %}
+                <article class="card" data-course-card>
+                    <div class="card__meta">{{ course.category }}</div>
+                    <h2>{{ course.title }}</h2>
+                    <p>{{ course.description }}</p>
                     <dl class="stats">
                         <div>
                             <dt>Format</dt>
-                            <dd>{{ learningPath.format }}</dd>
+                            <dd>{{ course.format }}</dd>
                         </div>
                         <div>
                             <dt>Duration</dt>
-                            <dd>{{ learningPath.duration }}</dd>
+                            <dd>{{ course.duration }}</dd>
                         </div>
                         <div>
                             <dt>Next Step</dt>
-                            <dd>{{ learningPath.nextStep }}</dd>
+                            <dd>{{ course.nextStep }}</dd>
                         </div>
                     </dl>
                     <p>
-                        <a class="card__link" href="{{ path('app_catalog_show', {slug: learningPath.slug}) }}">View details</a>
+                        <a class="card__link" href="{{ path('app_catalog_show', {slug: course.slug}) }}">View details</a>
                     </p>
+                </article>
+            {% else %}
+                <article class="card card--empty">
+                    <h2>No catalog entries yet</h2>
+                    <p>Initialize the database fixtures to see the first certification and training paths.</p>
                 </article>
             {% endfor %}
         </section>

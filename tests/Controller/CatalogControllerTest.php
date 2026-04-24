@@ -16,12 +16,12 @@ final class CatalogControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertPageTitleContains('Certification Platform');
         self::assertSelectorExists('main h1');
-        self::assertGreaterThanOrEqual(1, $crawler->filter('[data-learning-path-card]')->count());
+        self::assertGreaterThanOrEqual(1, $crawler->filter('[data-course-card]')->count());
         self::assertSelectorExists('a[href="/catalog/symfony-foundations"]');
         self::assertSelectorTextContains('body', 'Symfony Foundations');
     }
 
-    public function testLearningPathDetailsPageIsReachable(): void
+    public function testCourseDetailsPageIsReachable(): void
     {
         $client = static::createClient();
         $client->request('GET', '/catalog/symfony-foundations');

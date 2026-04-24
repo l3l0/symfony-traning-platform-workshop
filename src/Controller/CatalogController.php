@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Catalog\LearningPathCatalog;
+use App\Catalog\CourseCatalog;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -12,24 +12,24 @@ use Symfony\Component\Routing\Attribute\Route;
 final class CatalogController extends AbstractController
 {
     #[Route('/', name: 'app_catalog_index', methods: ['GET'])]
-    public function index(LearningPathCatalog $catalog): Response
+    public function index(CourseCatalog $catalog): Response
     {
         return $this->render('catalog/index.html.twig', [
-            'learningPaths' => $catalog->all(),
+            'courses' => $catalog->all(),
         ]);
     }
 
     #[Route('/catalog/{slug}', name: 'app_catalog_show', methods: ['GET'])]
-    public function show(string $slug, LearningPathCatalog $catalog): Response
+    public function show(string $slug, CourseCatalog $catalog): Response
     {
-        $learningPath = $catalog->findBySlug($slug);
+        $course = $catalog->findBySlug($slug);
 
-        if ($learningPath === null) {
-            throw $this->createNotFoundException(sprintf('Learning path "%s" was not found.', $slug));
+        if ($course === null) {
+            throw $this->createNotFoundException(sprintf('Course "%s" was not found.', $slug));
         }
 
         return $this->render('catalog/show.html.twig', [
-            'learningPath' => $learningPath,
+            'course' => $course,
         ]);
     }
 }

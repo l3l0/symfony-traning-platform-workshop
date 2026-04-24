@@ -11,7 +11,7 @@ EXEC_APP ?= $(DOCKER_COMPOSE) exec -u www-data $(APP_SERVICE)
 EXEC_DB ?= $(DOCKER_COMPOSE) exec $(DB_SERVICE)
 ARGS ?= about
 
-.PHONY: about bash bash-root build composer-install composer-update console db-ready db-shell down health help logs phpunit ps reset-db restart start test up
+.PHONY: about bash bash-root build composer-install composer-update console db-create db-fixtures db-init db-migrate db-ready db-shell down health help logs phpunit ps reset-db restart start test test-db-create test-db-fixtures test-db-init test-db-migrate up
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "}; /^[a-zA-Z0-9_.-]+:.*## / {printf "\033[1;32m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
@@ -54,6 +54,7 @@ composer-update: ## Update Composer dependencies inside the container
 	$(EXEC_APP) composer update
 
 phpunit: ## Run the PHPUnit test suite
+	$(MAKE) test-db-init
 	$(EXEC_APP) php bin/phpunit
 
 test: phpunit ## Run the current automated tests
@@ -63,6 +64,28 @@ db-ready: ## Check PostgreSQL readiness
 
 db-shell: ## Open a PostgreSQL shell
 	$(EXEC_DB) bash -lc 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+db-create: ## Create the development database if it does not exist
+	$(MAKE) console ARGS='doctrine:database:create --if-not-exists'
+
+db-migrate: ## Run Doctrine migrations on the development database
+	$(MAKE) console ARGS='doctrine:migrations:migrate --no-interaction'
+
+db-fixtures: ## Load demo fixtures into the development database
+	$(MAKE) console ARGS='doctrine:fixtures:load --no-interaction'
+
+db-init: db-create db-migrate db-fixtures ## Prepare schema and demo data for the development database
+
+test-db-create: ## Create the test database if it does not exist
+	$(EXEC_APP) php bin/console doctrine:database:create --if-not-exists --env=test
+
+test-db-migrate: ## Run Doctrine migrations on the test database
+	$(EXEC_APP) php bin/console doctrine:migrations:migrate --no-interaction --env=test
+
+test-db-fixtures: ## Load demo fixtures into the test database
+	$(EXEC_APP) php bin/console doctrine:fixtures:load --no-interaction --env=test
+
+test-db-init: test-db-create test-db-migrate test-db-fixtures ## Prepare schema and fixtures for the test database
 
 reset-db: ## Remove containers with PostgreSQL volume for a clean workshop state
 	$(DOCKER_COMPOSE) down -v --remove-orphans
