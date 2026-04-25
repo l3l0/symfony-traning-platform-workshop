@@ -4,15 +4,27 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity]
+#[ApiResource(
+    operations: [
+        new GetCollection(),
+        new Get(),
+    ],
+    normalizationContext: ['groups' => ['certificate:read']],
+)]
 final class Certificate
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['certificate:read'])]
     private ?int $id = null;
 
     #[ORM\OneToOne(inversedBy: 'certificate')]
@@ -20,15 +32,19 @@ final class Certificate
     private Enrollment $enrollment;
 
     #[ORM\Column(length: 64, unique: true)]
+    #[Groups(['certificate:read'])]
     private string $code;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[Groups(['certificate:read'])]
     private \DateTimeImmutable $issuedAt;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[Groups(['certificate:read'])]
     private \DateTimeImmutable $validUntil;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[Groups(['certificate:read'])]
     private \DateTimeImmutable $renewalDueAt;
 
     public function __construct(
@@ -82,5 +98,17 @@ final class Certificate
     public function getRenewalDueAt(): \DateTimeImmutable
     {
         return $this->renewalDueAt;
+    }
+
+    #[Groups(['certificate:read'])]
+    public function getCourseSlug(): string
+    {
+        return $this->enrollment->getCourse()->getSlug();
+    }
+
+    #[Groups(['certificate:read'])]
+    public function getCourseTitle(): string
+    {
+        return $this->enrollment->getCourse()->getTitle();
     }
 }
