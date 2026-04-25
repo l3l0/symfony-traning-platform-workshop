@@ -55,11 +55,15 @@ Default endpoints:
 - OpenAPI spec: `http://localhost:8080/api/docs.jsonopenapi`
 - PostgreSQL: `localhost:54329`
 
-Demo users for the secured flows:
+Demo users for the secured flows (local development only):
 
 - `participant@example.com` / `symfony-demo`
+- `trainer@example.com` / `symfony-demo`
 
-The trainer area exists for local/private demos and can be customized in `config/packages/security.yaml`.
+Trainer checkpoint:
+
+- sign in as `trainer@example.com` and open `http://localhost:8080/trainer/dashboard`
+- both demo users come from the in-memory provider in `config/packages/security.yaml`
 
 Public API resources included in the MVP:
 
@@ -113,3 +117,4 @@ make health
 ## Additional Docs
 
 - project-specific training notes: [TRAINING_NOTES.md](TRAINING_NOTES.md)
+- optional workshop bonus materials: [BONUS_MATERIALS.md](BONUS_MATERIALS.md)

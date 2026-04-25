@@ -10,7 +10,7 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 final class SecurityControllerTest extends WebTestCase
 {
     private const PARTICIPANT_PASSWORD_HASH = '$2y$12$Gjp.2pRYhpcf0oXaMDjfWu9gvdKNZa3PyroXRGjiX/cCWKwUpWioq';
-    private const TRAINER_PASSWORD_HASH = '$2y$12$kO.RGSDA.Vvp4VA9tlLbSOLvxuGmJL2mDlTWNuxhErvbbGi9D85M.';
+    private const TRAINER_PASSWORD_HASH = self::PARTICIPANT_PASSWORD_HASH;
 
     public function testLoginPageIsReachable(): void
     {
@@ -55,6 +55,26 @@ final class SecurityControllerTest extends WebTestCase
         $client->request('GET', '/trainer/dashboard');
 
         self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testTrainerCanSignInAndOpenDashboard(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/trainer/dashboard');
+
+        self::assertResponseRedirects('/login');
+        $client->followRedirect();
+        $client->submitForm('Sign in', [
+            '_username' => 'trainer@example.com',
+            '_password' => 'symfony-demo',
+        ]);
+
+        self::assertResponseRedirects('/trainer/dashboard');
+        $client->followRedirect();
+
+        self::assertResponseIsSuccessful();
+        self::assertPageTitleContains('Trainer dashboard');
+        self::assertSelectorTextContains('body', 'Renewals due in 30 days');
     }
 
     public function testTrainerDashboardIsReachableForTrainer(): void

@@ -11,6 +11,7 @@ Ten plik zbiera wskazowki specyficzne dla prowadzenia szkolenia i pracy uczestni
 
 ## Tipy dydaktyczne
 
-- Przy pierwszym uruchomieniu warto pokazac uczestnikom, ze root `/` moze zwracac `404`, dopoki nie dodamy pierwszej trasy aplikacyjnej.
+- Jesli chcesz pokazac prawdziwy punkt startowy live codingu, zrob to na checkpointcie sprzed D1/Bloku 1; finalne repo ma juz dzialajacy root `/` i nie jest dobrym miejscem do demonstracji poczatkowego `404`.
 - Zmiany portow najlepiej robic przez `export APP_HTTP_PORT=... DATABASE_PORT=...`, a nie przez jednorazowe inline override, zeby kolejne komendy widzialy ten sam kontrakt.
 - Ostrzezenie Composera na PHP `8.5` jest obecnie nieblokujace i nie oznacza bledu projektu.
+- Bonusowe rozszerzenia dla szybszych uczestnikow sa zebrane w `BONUS_MATERIALS.md`, zeby nie mieszac ich z glowna sciezka MVP.
