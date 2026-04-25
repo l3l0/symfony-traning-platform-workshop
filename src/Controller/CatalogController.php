@@ -24,7 +24,7 @@ final class CatalogController extends AbstractController
     {
         $course = $catalog->findBySlug($slug);
 
-        if ($course === null) {
+        if (null === $course) {
             throw $this->createNotFoundException(sprintf('Course "%s" was not found.', $slug));
         }
 

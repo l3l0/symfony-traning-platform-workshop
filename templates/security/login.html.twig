@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sign in | Certification Platform{% endblock %}
+
+{% block body %}
+    <main class="page page--narrow">
+        <section class="hero hero--panel">
+            <div class="eyebrow">Security</div>
+            <h1>Sign in to continue</h1>
+            <p class="details-copy">Use a local demo account to continue the enrollment flow or open the protected trainer area.</p>
+        </section>
+
+        <section class="form-panel">
+            {% if error %}
+                <div class="message message--error">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+
+            <form class="form-grid" method="post">
+                <div>
+                    <label for="username">Email</label>
+                    <input
+                        id="username"
+                        type="email"
+                        name="_username"
+                        value="{{ last_username }}"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="password">Password</label>
+                    <input
+                        id="password"
+                        type="password"
+                        name="_password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <div class="form-actions">
+                    <button class="button-link" type="submit">Sign in</button>
+                </div>
+            </form>
+        </section>
+    </main>
+{% endblock %}

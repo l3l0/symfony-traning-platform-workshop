@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Trainer dashboard | Certification Platform{% endblock %}
+
+{% block body %}
+    <main class="page">
+        <section class="hero hero--panel">
+            <div class="eyebrow">Operations</div>
+            <h1>Trainer dashboard</h1>
+            <p class="details-copy">Current workshop metrics for enrollments, exam outcomes and certificates that approach the renewal window.</p>
+
+            <dl class="stats stats--columns">
+                <div>
+                    <dt>Total enrollments</dt>
+                    <dd>{{ totalEnrollments }}</dd>
+                </div>
+                <div>
+                    <dt>Passed exams</dt>
+                    <dd>{{ passedExams }}</dd>
+                </div>
+                <div>
+                    <dt>Renewals due in 30 days</dt>
+                    <dd>{{ renewalsDueSoon }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="panel">
+            <div class="panel__header">
+                <div>
+                    <h2>Latest enrollments</h2>
+                    <p class="details-copy">Read-only trainer view for workshop operations.</p>
+                </div>
+            </div>
+
+            {% if latestEnrollments is empty %}
+                <div class="empty-state">
+                    <h2>No enrollments yet</h2>
+                    <p class="details-copy">Create the first enrollment through the public catalog to see operational data here.</p>
+                </div>
+            {% else %}
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Submitted</th>
+                                <th>Course</th>
+                                <th>Exam</th>
+                                <th>Certificate status</th>
+                                <th>Renewal due</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enrollment in latestEnrollments %}
+                                <tr>
+                                    <td>{{ enrollment.createdAt|date('Y-m-d H:i') }}</td>
+                                    <td>{{ enrollment.course.title }}</td>
+                                    <td>
+                                        {% if enrollment.examAttempt %}
+                                            <span class="status-badge {{ enrollment.examAttempt.passed ? 'status-badge--success' : 'status-badge--muted' }}">
+                                                {{ enrollment.examAttempt.passed ? 'Passed' : 'Pending' }}
+                                            </span>
+                                            <div class="table-secondary">Score: {{ enrollment.examAttempt.score }}%</div>
+                                        {% else %}
+                                            <span class="status-badge status-badge--muted">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if enrollment.certificate %}
+                                            <span class="status-badge status-badge--success">Issued</span>
+                                            <div class="table-secondary">Valid until {{ enrollment.certificate.validUntil|date('Y-m-d') }}</div>
+                                        {% else %}
+                                            <span class="status-badge status-badge--muted">Not issued</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if enrollment.certificate %}
+                                            {{ enrollment.certificate.renewalDueAt|date('Y-m-d') }}
+                                        {% else %}
+                                            <span class="table-secondary">No schedule</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+{% endblock %}

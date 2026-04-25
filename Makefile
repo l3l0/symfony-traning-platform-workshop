@@ -11,7 +11,7 @@ EXEC_APP ?= $(DOCKER_COMPOSE) exec -u www-data $(APP_SERVICE)
 EXEC_DB ?= $(DOCKER_COMPOSE) exec $(DB_SERVICE)
 ARGS ?= about
 
-.PHONY: about bash bash-root build composer-install composer-update console db-create db-fixtures db-init db-migrate db-ready db-shell down health help logs phpunit ps reset-db restart start test test-db-create test-db-fixtures test-db-init test-db-migrate up
+.PHONY: about bash bash-root build check composer-install composer-update console cs-check cs-fix db-create db-fixtures db-init db-migrate db-ready db-shell down health help logs phpstan phpunit ps reset-db restart start test test-db-create test-db-fixtures test-db-init test-db-migrate up
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "}; /^[a-zA-Z0-9_.-]+:.*## / {printf "\033[1;32m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
@@ -58,6 +58,20 @@ phpunit: ## Run the PHPUnit test suite
 	$(EXEC_APP) php bin/phpunit
 
 test: phpunit ## Run the current automated tests
+
+phpstan: ## Run PHPStan static analysis
+	$(EXEC_APP) vendor/bin/phpstan analyse --memory-limit=512M
+
+cs-check: ## Run PHP CS Fixer in dry-run mode
+	$(EXEC_APP) vendor/bin/php-cs-fixer fix --dry-run --diff --verbose
+
+cs-fix: ## Fix PHP coding standards issues
+	$(EXEC_APP) vendor/bin/php-cs-fixer fix --verbose
+
+check: ## Run the full quality gate for code style, static analysis and tests
+	$(MAKE) cs-check
+	$(MAKE) phpstan
+	$(MAKE) phpunit
 
 db-ready: ## Check PostgreSQL readiness
 	$(EXEC_DB) bash -lc 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'

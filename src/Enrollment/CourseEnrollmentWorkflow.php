@@ -55,7 +55,7 @@ final readonly class CourseEnrollmentWorkflow
     {
         $trimmed = trim((string) $value);
 
-        return $trimmed === '' ? null : $trimmed;
+        return '' === $trimmed ? null : $trimmed;
     }
 
     private function buildCertificateCode(Course $course, \DateTimeImmutable $issuedAt): string

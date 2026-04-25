@@ -27,7 +27,9 @@
             </dl>
 
             <p>
-                <a class="button-link" href="{{ path('app_course_enrollment_new', {slug: course.slug}) }}">Enroll now</a>
+                <a class="button-link" href="{{ path('app_course_enrollment_new', {slug: course.slug}) }}">
+                    {{ is_granted('ROLE_USER') ? 'Enroll now' : 'Sign in to enroll' }}
+                </a>
             </p>
         </section>
     </main>

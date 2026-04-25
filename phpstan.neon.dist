@@ -1,0 +1,19 @@
+parameters:
+    level: 6
+    paths:
+        - src
+        - tests
+    tmpDir: var/phpstan
+    ignoreErrors:
+        -
+            identifier: property.unusedType
+            path: src/Entity/Certificate.php
+        -
+            identifier: property.unusedType
+            path: src/Entity/Course.php
+        -
+            identifier: property.unusedType
+            path: src/Entity/Enrollment.php
+        -
+            identifier: property.unusedType
+            path: src/Entity/ExamAttempt.php

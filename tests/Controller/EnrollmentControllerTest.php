@@ -4,24 +4,23 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class EnrollmentControllerTest extends WebTestCase
 {
-    public function testEnrollmentFormPageIsReachable(): void
+    public function testEnrollmentFormPageRequiresAuthenticatedUser(): void
     {
         $client = static::createClient();
         $client->request('GET', '/catalog/symfony-foundations/enroll');
 
-        self::assertResponseIsSuccessful();
-        self::assertPageTitleContains('Enroll in Symfony Foundations');
-        self::assertSelectorExists('form');
-        self::assertSelectorTextContains('body', 'Submit enrollment');
+        self::assertResponseRedirects('/login');
     }
 
     public function testEnrollmentHappyPathDisplaysSummary(): void
     {
         $client = static::createClient();
+        $this->signIn($client);
         $client->request('GET', '/catalog/symfony-foundations/enroll');
         $client->submitForm('Submit enrollment', [
             'course_enrollment[participantName]' => 'Jan Kowalski',
@@ -46,6 +45,7 @@ final class EnrollmentControllerTest extends WebTestCase
     public function testEnrollmentValidationShowsErrors(): void
     {
         $client = static::createClient();
+        $this->signIn($client);
         $client->request('GET', '/catalog/symfony-foundations/enroll');
         $client->submitForm('Submit enrollment', [
             'course_enrollment[participantName]' => '',
@@ -63,6 +63,7 @@ final class EnrollmentControllerTest extends WebTestCase
     public function testEnrollmentRejectsMissingCsrfToken(): void
     {
         $client = static::createClient();
+        $this->signIn($client);
         $client->request('POST', '/catalog/symfony-foundations/enroll', [
             'course_enrollment' => [
                 'participantName' => 'Jan Kowalski',
@@ -80,8 +81,27 @@ final class EnrollmentControllerTest extends WebTestCase
     public function testEnrollmentSummaryIsNotAvailableForUnknownToken(): void
     {
         $client = static::createClient();
+        $this->signIn($client);
         $client->request('GET', '/enrollments/not-existing-token');
 
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testEnrollmentSummaryRequiresAuthenticatedUser(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/enrollments/not-existing-token');
+
+        self::assertResponseRedirects('/login');
+    }
+
+    private function signIn(KernelBrowser $client): void
+    {
+        $client->request('GET', '/login');
+        $client->submitForm('Sign in', [
+            '_username' => 'participant@example.com',
+            '_password' => 'symfony-demo',
+        ]);
+        $client->followRedirect();
     }
 }

@@ -5,7 +5,18 @@ security:
 
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
-        users_in_memory: { memory: null }
+        users_in_memory:
+            memory:
+                users:
+                    participant@example.com:
+                        password: '$2y$12$Gjp.2pRYhpcf0oXaMDjfWu9gvdKNZa3PyroXRGjiX/cCWKwUpWioq'
+                        roles: ['ROLE_USER']
+                    trainer@example.com:
+                        password: '$2y$12$kO.RGSDA.Vvp4VA9tlLbSOLvxuGmJL2mDlTWNuxhErvbbGi9D85M.'
+                        roles: ['ROLE_TRAINER']
+
+    role_hierarchy:
+        ROLE_TRAINER: ROLE_USER
 
     firewalls:
         dev:
@@ -15,17 +26,19 @@ security:
         main:
             lazy: true
             provider: users_in_memory
-
-            # Activate different ways to authenticate:
-            # https://symfony.com/doc/current/security.html#the-firewall
-
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+            logout:
+                path: app_logout
+                target: app_catalog_index
 
     # Note: Only the *first* matching rule is applied
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/trainer, roles: ROLE_TRAINER }
+        - { path: ^/catalog/[^/]+/enroll$, roles: ROLE_USER }
+        - { path: ^/enrollments/, roles: ROLE_USER }
 
 when@test:
     security:

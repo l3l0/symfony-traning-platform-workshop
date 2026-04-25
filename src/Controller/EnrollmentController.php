@@ -26,7 +26,7 @@ final class EnrollmentController extends AbstractController
     ): Response {
         $course = $catalog->findBySlug($slug);
 
-        if ($course === null) {
+        if (null === $course) {
             throw $this->createNotFoundException(sprintf('Course "%s" was not found.', $slug));
         }
 

@@ -1,6 +1,6 @@
 # Certification Platform
 
-Symfony 7.4 application for a certification and education platform. The repository currently provides the application runtime, local development environment, and the first project bootstrap needed to build the domain modules.
+Symfony 7.4 application for a certification and education platform. The repository provides a local Docker-based runtime, the first web flows, and the baseline quality toolchain for daily work.
 
 ## Stack
 
@@ -9,6 +9,8 @@ Symfony 7.4 application for a certification and education platform. The reposito
 - PostgreSQL `18.3`
 - Docker Compose
 - Makefile-based local workflow
+- PHPStan and PHP CS Fixer
+- PHPUnit
 
 ## Requirements
 
@@ -49,6 +51,12 @@ Default endpoints:
 - application: `http://localhost:8080`
 - PostgreSQL: `localhost:54329`
 
+Demo users for the secured flows:
+
+- `participant@example.com` / `symfony-demo`
+
+The trainer area exists for local/private demos and can be customized in `config/packages/security.yaml`.
+
 ## Common Commands
 
 ```bash
@@ -58,6 +66,10 @@ make bash-root
 make console ARGS='list'
 make logs
 make db-init
+make cs-check
+make cs-fix
+make phpstan
+make check
 make test
 make reset-db
 make down
@@ -72,6 +84,7 @@ make down
 - `public/healthz.txt` is a simple infrastructure smoke endpoint for runtime verification.
 - `make reset-db` removes containers together with the PostgreSQL named volume when a clean local state is needed.
 - `make test` prepares the test database and runs the PHPUnit suite inside the application container.
+- `make check` runs the baseline local quality gate: PHP CS Fixer dry-run, PHPStan and PHPUnit.
 
 ## Port Overrides
 
