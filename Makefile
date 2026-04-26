@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-.DEFAULT_GOAL := help
+.DEFAULT_GOAL := start
 
 UID := $(shell id -u)
 GID := $(shell id -g)
@@ -13,10 +13,11 @@ ARGS ?= about
 
 .PHONY: about bash bash-root build composer-install composer-update console db-ready db-shell down health help logs ps reset-db restart start up
 
+start: build up composer-install ## Build image, start containers and install dependencies
+
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "}; /^[a-zA-Z0-9_.-]+:.*## / {printf "\033[1;32m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
 
-start: build up composer-install ## Build image, start containers and install dependencies
 
 build: ## Build the workshop containers
 	$(DOCKER_COMPOSE) build
