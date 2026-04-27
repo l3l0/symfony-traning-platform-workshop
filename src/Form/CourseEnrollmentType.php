@@ -28,6 +28,7 @@ final class CourseEnrollmentType extends AbstractType
                 'label' => 'Company name',
                 'required' => false,
             ])
+            ->add('followUpCourse', CourseAutocompleteField::class)
             ->add('notes', TextareaType::class, [
                 'label' => 'Learning goal',
                 'required' => false,

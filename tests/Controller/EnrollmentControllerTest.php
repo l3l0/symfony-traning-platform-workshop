@@ -16,7 +16,24 @@ final class EnrollmentControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertPageTitleContains('Enroll in Symfony Foundations');
         self::assertSelectorExists('form');
+        self::assertSelectorExists('[data-symfony--ux-autocomplete--autocomplete-url-value="/autocomplete/course_autocomplete_field"]');
+        self::assertSelectorTextContains('body', 'Follow-up course');
         self::assertSelectorTextContains('body', 'Submit enrollment');
+    }
+
+    public function testCourseAutocompleteEndpointSearchesCourses(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/autocomplete/course_autocomplete_field?query=sym');
+
+        self::assertResponseIsSuccessful();
+
+        /** @var array{results: list<array{text: string, value: string}>, next_page: string|null} $payload */
+        $payload = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertSame('Symfony Foundations', $payload['results'][0]['text']);
+        self::assertMatchesRegularExpression('/^\d+$/', $payload['results'][0]['value']);
+        self::assertNull($payload['next_page']);
     }
 
     public function testEnrollmentHappyPathDisplaysSummary(): void
