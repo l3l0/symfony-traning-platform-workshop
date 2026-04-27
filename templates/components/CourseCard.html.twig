@@ -1,0 +1,24 @@
+{% props course, ctaLabel = 'View details' %}
+
+<article {{ attributes.defaults({class: 'card'}) }} data-course-card>
+    <div class="card__meta">{{ course.category }}</div>
+    <h2>{{ course.title }}</h2>
+    <p>{{ course.description }}</p>
+    <dl class="stats">
+        <div>
+            <dt>Format</dt>
+            <dd>{{ course.format }}</dd>
+        </div>
+        <div>
+            <dt>Duration</dt>
+            <dd>{{ course.duration }}</dd>
+        </div>
+        <div>
+            <dt>Next Step</dt>
+            <dd>{{ course.nextStep }}</dd>
+        </div>
+    </dl>
+    <p>
+        <a class="card__link" href="{{ path('app_catalog_show', {slug: course.slug}) }}">{{ ctaLabel }}</a>
+    </p>
+</article>
