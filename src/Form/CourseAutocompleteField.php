@@ -26,7 +26,7 @@ final class CourseAutocompleteField extends AbstractType
             'searchable_fields' => ['title', 'category', 'description'],
             'max_results' => 8,
             'min_characters' => 2,
-            'preload' => 'focus',
+            'preload' => false,
         ]);
     }
 
