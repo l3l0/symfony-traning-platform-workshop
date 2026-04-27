@@ -1,0 +1,16 @@
+<article class="collection-item" data-address-collection-target="item" data-address-collection-item>
+    <div class="collection-item__fields">
+        {{ form_errors(addressForm) }}
+
+        <div class="collection-item__grid">
+            {{ form_row(addressForm.province) }}
+            {{ form_row(addressForm.city) }}
+        </div>
+
+        {{ form_row(addressForm.streetAddress) }}
+    </div>
+
+    <button class="collection-item__remove" type="button" data-action="address-collection#remove">
+        Remove address
+    </button>
+</article>

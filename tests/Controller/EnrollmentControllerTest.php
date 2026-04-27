@@ -17,7 +17,12 @@ final class EnrollmentControllerTest extends WebTestCase
         self::assertPageTitleContains('Enroll in Symfony Foundations');
         self::assertSelectorExists('form');
         self::assertSelectorExists('[data-symfony--ux-autocomplete--autocomplete-url-value="/autocomplete/course_autocomplete_field"]');
+        self::assertSelectorExists('[data-controller="address-collection"]');
+        self::assertSelectorExists('[data-address-collection-prototype-value*="__name__"]');
+        self::assertSelectorExists('select[name="course_enrollment[trainingAddresses][0][province]"]');
+        self::assertSelectorExists('option[value="mazowieckie:warszawa"][data-province="mazowieckie"]');
         self::assertSelectorTextContains('body', 'Follow-up course');
+        self::assertSelectorTextContains('body', 'Training addresses');
         self::assertSelectorTextContains('body', 'Submit enrollment');
     }
 
@@ -44,6 +49,9 @@ final class EnrollmentControllerTest extends WebTestCase
             'course_enrollment[participantName]' => 'Jan Kowalski',
             'course_enrollment[participantEmail]' => 'jan.kowalski@example.com',
             'course_enrollment[companyName]' => 'Acme Training',
+            'course_enrollment[trainingAddresses][0][province]' => 'mazowieckie',
+            'course_enrollment[trainingAddresses][0][city]' => 'mazowieckie:warszawa',
+            'course_enrollment[trainingAddresses][0][streetAddress]' => 'ul. Prosta 1, sala 42',
             'course_enrollment[notes]' => 'Skupiam sie na sciezce certyfikacji backendowej.',
             'course_enrollment[acceptedTerms]' => '1',
         ]);
@@ -58,6 +66,42 @@ final class EnrollmentControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Symfony Foundations');
         self::assertSelectorTextContains('body', 'Passed');
         self::assertSelectorTextContains('body', 'CERT-');
+    }
+
+    public function testEnrollmentRejectsCityFromAnotherProvince(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/catalog/symfony-foundations/enroll');
+        $client->submitForm('Submit enrollment', [
+            'course_enrollment[participantName]' => 'Jan Kowalski',
+            'course_enrollment[participantEmail]' => 'jan.kowalski@example.com',
+            'course_enrollment[companyName]' => 'Acme Training',
+            'course_enrollment[trainingAddresses][0][province]' => 'mazowieckie',
+            'course_enrollment[trainingAddresses][0][city]' => 'pomorskie:gdansk',
+            'course_enrollment[trainingAddresses][0][streetAddress]' => 'ul. Prosta 1, sala 42',
+            'course_enrollment[acceptedTerms]' => '1',
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Choose a city from the selected province.');
+    }
+
+    public function testEnrollmentRequiresAtLeastOneTrainingAddress(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/catalog/symfony-foundations/enroll');
+        $client->submitForm('Submit enrollment', [
+            'course_enrollment[participantName]' => 'Jan Kowalski',
+            'course_enrollment[participantEmail]' => 'jan.kowalski@example.com',
+            'course_enrollment[companyName]' => 'Acme Training',
+            'course_enrollment[trainingAddresses][0][province]' => '',
+            'course_enrollment[trainingAddresses][0][city]' => '',
+            'course_enrollment[trainingAddresses][0][streetAddress]' => '',
+            'course_enrollment[acceptedTerms]' => '1',
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Provide at least one training address.');
     }
 
     public function testEnrollmentValidationShowsErrors(): void

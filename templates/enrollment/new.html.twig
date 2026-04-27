@@ -36,6 +36,39 @@
                 {{ form_row(form.participantEmail) }}
                 {{ form_row(form.companyName) }}
                 {{ form_row(form.followUpCourse) }}
+
+                {% set nextAddressIndex = form.trainingAddresses|length > 0 ? form.trainingAddresses|last.vars.name + 1 : 0 %}
+                {% set addressPrototype %}
+                    {% include 'enrollment/_training_address_item.html.twig' with {addressForm: form.trainingAddresses.vars.prototype} only %}
+                {% endset %}
+
+                <section
+                    class="collection-panel"
+                    data-controller="address-collection"
+                    data-address-collection-index-value="{{ nextAddressIndex }}"
+                    data-address-collection-prototype-value="{{ addressPrototype|e('html_attr') }}"
+                >
+                    <div class="collection-panel__header">
+                        <div>
+                            <h2>Training addresses</h2>
+                            <p>Choose a province, then city, and provide one or more delivery addresses.</p>
+                        </div>
+
+                        <button class="button-link button-link--secondary" type="button" data-action="address-collection#add">
+                            Add another address
+                        </button>
+                    </div>
+
+                    {{ form_errors(form.trainingAddresses) }}
+
+                    <div class="collection-list" data-address-collection-target="collection">
+                        {% for addressForm in form.trainingAddresses %}
+                            {% include 'enrollment/_training_address_item.html.twig' with {addressForm: addressForm} only %}
+                        {% endfor %}
+                    </div>
+                </section>
+                {% do form.trainingAddresses.setRendered %}
+
                 {{ form_row(form.notes) }}
                 {{ form_row(form.acceptedTerms) }}
 
