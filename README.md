@@ -7,11 +7,13 @@ Symfony 7.4 application for a certification and education platform. The reposito
 - Symfony `7.4`
 - PHP `8.5` on `l3l0/php:8.5-apache-bookworm`
 - PostgreSQL `18.3`
+- OpenLDAP through `bitnamilegacy/openldap`
 - Docker Compose
 - Makefile-based local workflow
 - PHPStan and PHP CS Fixer
 - PHPUnit
 - API Platform / OpenAPI
+- Symfony LDAP Component
 
 ## Requirements
 
@@ -30,7 +32,7 @@ make
 This command:
 
 1. builds the application image,
-2. starts the application and database containers,
+2. starts the application, database and OpenLDAP containers,
 3. installs Composer dependencies inside the running application container.
 
 Initialize the development schema and demo catalog data with:
@@ -54,12 +56,14 @@ Default endpoints:
 - API docs (Swagger UI): `http://localhost:8080/api/docs`
 - OpenAPI spec: `http://localhost:8080/api/docs.jsonopenapi`
 - PostgreSQL: `localhost:54329`
+- OpenLDAP: `localhost:1389`
 
 Demo users for the secured flows:
 
 - `participant@example.com` / `symfony-demo`
+- `trainer@example.com` / `symfony-demo`
 
-The trainer area exists for local/private demos and can be customized in `config/packages/security.yaml`.
+Passwords are verified by OpenLDAP. The workshop still keeps local in-memory roles in `config/packages/security.yaml`, so the block can focus on LDAP authentication without adding a database-backed `User` entity yet.
 
 Public API resources included in the MVP:
 
@@ -79,6 +83,7 @@ make bash-root
 make console ARGS='list'
 make logs
 make db-init
+make ldap-check
 make cs-check
 make cs-fix
 make phpstan
@@ -93,8 +98,10 @@ make down
 - The application container runs Apache with `public/` as the document root.
 - Host `UID/GID` is passed into the build so the container can work on mounted files without the usual ownership drift.
 - `DATABASE_URL` is already wired to the local PostgreSQL container.
+- `LDAP_HOST`, `LDAP_BASE_DN` and `LDAP_USER_DN_PATTERN` are already wired to the local OpenLDAP container.
 - `make db-init` creates the development schema, runs migrations, and loads demo catalog fixtures.
 - `make db-init` also loads a sample enrollment/certificate used by the API examples.
+- `make ldap-check` verifies the Symfony LDAP service, lists demo LDAP users and performs a bind smoke test.
 - `public/healthz.txt` is a simple infrastructure smoke endpoint for runtime verification.
 - `make reset-db` removes containers together with the PostgreSQL named volume when a clean local state is needed.
 - `make test` prepares the test database and runs the PHPUnit suite inside the application container.
@@ -102,10 +109,10 @@ make down
 
 ## Port Overrides
 
-You can override the default HTTP or PostgreSQL ports by exporting environment variables before starting the stack:
+You can override the default HTTP, PostgreSQL or OpenLDAP host ports by exporting environment variables before starting the stack:
 
 ```bash
-export APP_HTTP_PORT=8081 DATABASE_PORT=54330
+export APP_HTTP_PORT=8081 DATABASE_PORT=54330 LDAP_HOST_PORT=11389
 make
 make health
 ```

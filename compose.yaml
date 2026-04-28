@@ -10,6 +10,8 @@ services:
     depends_on:
       database:
         condition: service_healthy
+      openldap:
+        condition: service_healthy
     ports:
       - "${APP_HTTP_PORT:-8080}:80"
     volumes:
@@ -37,5 +39,30 @@ services:
       retries: 20
       start_period: 5s
 
+  openldap:
+    container_name: symfony-workshop-openldap
+    image: bitnamilegacy/openldap:latest
+    environment:
+      LDAP_ROOT: ${LDAP_ROOT:-dc=symfony,dc=training}
+      LDAP_ADMIN_USERNAME: ${LDAP_ADMIN_USERNAME:-admin}
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:-adminpassword}
+      LDAP_ADMIN_DN: ${LDAP_ADMIN_DN:-cn=admin,dc=symfony,dc=training}
+      LDAP_USERS: ${LDAP_USERS:-participant@example.com,trainer@example.com}
+      LDAP_PASSWORDS: ${LDAP_PASSWORDS:-symfony-demo,symfony-demo}
+      LDAP_USER_OU: ${LDAP_USER_OU:-users}
+      LDAP_GROUP_OU: ${LDAP_GROUP_OU:-groups}
+      LDAP_GROUP: ${LDAP_GROUP:-workshop}
+    ports:
+      - "${LDAP_HOST_PORT:-1389}:1389"
+    volumes:
+      - openldap_data:/bitnami/openldap
+    healthcheck:
+      test: ["CMD-SHELL", "ldapsearch -x -H ldap://localhost:1389 -b \"$${LDAP_ROOT}\" -D \"$${LDAP_ADMIN_DN}\" -w \"$${LDAP_ADMIN_PASSWORD}\" -s base >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
 volumes:
   postgres_data:
+  openldap_data:

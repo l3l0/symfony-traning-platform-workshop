@@ -7,7 +7,12 @@ ENV APP_ROOT=/var/www/project
 
 WORKDIR ${APP_ROOT}
 
-RUN groupmod -o -g "${GID}" www-data \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libldap2-dev \
+    && docker-php-ext-configure ldap --with-libdir=lib/x86_64-linux-gnu \
+    && docker-php-ext-install ldap \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupmod -o -g "${GID}" www-data \
     && usermod -o -u "${UID}" -g "${GID}" www-data \
     && mkdir -p "${APP_ROOT}" \
     && chown -R www-data:www-data "${APP_ROOT}" \

@@ -7,11 +7,12 @@ APP_HTTP_PORT ?= 8080
 DOCKER_COMPOSE ?= HOST_UID=$(UID) HOST_GID=$(GID) docker compose
 APP_SERVICE ?= app
 DB_SERVICE ?= database
+LDAP_SERVICE ?= openldap
 EXEC_APP ?= $(DOCKER_COMPOSE) exec -u www-data $(APP_SERVICE)
 EXEC_DB ?= $(DOCKER_COMPOSE) exec $(DB_SERVICE)
 ARGS ?= about
 
-.PHONY: about bash bash-root build check composer-install composer-update console cs-check cs-fix db-create db-fixtures db-init db-migrate db-ready db-shell down health help logs phpstan phpunit ps reset-db restart start test test-db-create test-db-fixtures test-db-init test-db-migrate up
+.PHONY: about bash bash-root build check composer-install composer-update console cs-check cs-fix db-create db-fixtures db-init db-migrate db-ready db-shell down health help ldap-check logs phpstan phpunit ps reset-db restart start test test-db-create test-db-fixtures test-db-init test-db-migrate up
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "}; /^[a-zA-Z0-9_.-]+:.*## / {printf "\033[1;32m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
@@ -33,7 +34,7 @@ ps: ## Show container status
 	$(DOCKER_COMPOSE) ps
 
 logs: ## Follow application and database logs
-	$(DOCKER_COMPOSE) logs -f $(APP_SERVICE) $(DB_SERVICE)
+	$(DOCKER_COMPOSE) logs -f $(APP_SERVICE) $(DB_SERVICE) $(LDAP_SERVICE)
 
 bash: ## Open a shell as www-data in the app container
 	$(EXEC_APP) bash
@@ -106,3 +107,6 @@ reset-db: ## Remove containers with PostgreSQL volume for a clean workshop state
 
 health: ## Smoke-check Apache/docroot via the static health endpoint
 	curl -fsS "http://localhost:$(APP_HTTP_PORT)/healthz.txt"
+
+ldap-check: ## Smoke-check the OpenLDAP connection through Symfony LDAP
+	$(MAKE) console ARGS='app:ldap:check'

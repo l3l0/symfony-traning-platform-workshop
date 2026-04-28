@@ -48,6 +48,22 @@ final class SecurityControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'participant@example.com');
     }
 
+    public function testLoginRejectsInvalidLdapPassword(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/login');
+        $client->submitForm('Sign in', [
+            '_username' => 'participant@example.com',
+            '_password' => 'not-the-ldap-password',
+        ]);
+
+        self::assertResponseRedirects('/login');
+        $client->followRedirect();
+
+        self::assertResponseStatusCodeSame(401);
+        self::assertSelectorExists('form');
+    }
+
     public function testTrainerDashboardRejectsRegularUser(): void
     {
         $client = static::createClient();
