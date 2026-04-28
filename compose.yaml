@@ -47,14 +47,11 @@ services:
       LDAP_ADMIN_USERNAME: ${LDAP_ADMIN_USERNAME:-admin}
       LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:-adminpassword}
       LDAP_ADMIN_DN: ${LDAP_ADMIN_DN:-cn=admin,dc=symfony,dc=training}
-      LDAP_USERS: ${LDAP_USERS:-participant@example.com,trainer@example.com}
-      LDAP_PASSWORDS: ${LDAP_PASSWORDS:-symfony-demo,symfony-demo}
-      LDAP_USER_OU: ${LDAP_USER_OU:-users}
-      LDAP_GROUP_OU: ${LDAP_GROUP_OU:-groups}
-      LDAP_GROUP: ${LDAP_GROUP:-workshop}
+      LDAP_CUSTOM_LDIF_DIR: /ldifs
     ports:
       - "${LDAP_HOST_PORT:-1389}:1389"
     volumes:
+      - ./docker/openldap:/ldifs:ro
       - openldap_data:/bitnami/openldap
     healthcheck:
       test: ["CMD-SHELL", "ldapsearch -x -H ldap://localhost:1389 -b \"$${LDAP_ROOT}\" -D \"$${LDAP_ADMIN_DN}\" -w \"$${LDAP_ADMIN_PASSWORD}\" -s base >/dev/null 2>&1"]

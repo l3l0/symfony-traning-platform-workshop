@@ -102,7 +102,7 @@ test-db-fixtures: ## Load demo fixtures into the test database
 
 test-db-init: test-db-create test-db-migrate test-db-fixtures ## Prepare schema and fixtures for the test database
 
-reset-db: ## Remove containers with PostgreSQL volume for a clean workshop state
+reset-db: ## Remove containers with PostgreSQL and OpenLDAP volumes for a clean workshop state
 	$(DOCKER_COMPOSE) down -v --remove-orphans
 
 health: ## Smoke-check Apache/docroot via the static health endpoint

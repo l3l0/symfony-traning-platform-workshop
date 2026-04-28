@@ -63,7 +63,7 @@ Demo users for the secured flows:
 - `participant@example.com` / `symfony-demo`
 - `trainer@example.com` / `symfony-demo`
 
-Passwords are verified by OpenLDAP. The workshop still keeps local in-memory roles in `config/packages/security.yaml`, so the block can focus on LDAP authentication without adding a database-backed `User` entity yet.
+Passwords and role groups are verified by OpenLDAP. The demo roles live in `docker/openldap/workshop.ldif`: `participant@example.com` is a member of `ROLE_USER`, while `trainer@example.com` is a member of `ROLE_TRAINER`.
 
 Public API resources included in the MVP:
 
@@ -98,12 +98,12 @@ make down
 - The application container runs Apache with `public/` as the document root.
 - Host `UID/GID` is passed into the build so the container can work on mounted files without the usual ownership drift.
 - `DATABASE_URL` is already wired to the local PostgreSQL container.
-- `LDAP_HOST`, `LDAP_BASE_DN` and `LDAP_USER_DN_PATTERN` are already wired to the local OpenLDAP container.
+- `LDAP_HOST`, `LDAP_BASE_DN`, `LDAP_USERS_DN`, `LDAP_GROUPS_DN` and `LDAP_USER_DN_PATTERN` are already wired to the local OpenLDAP container.
 - `make db-init` creates the development schema, runs migrations, and loads demo catalog fixtures.
 - `make db-init` also loads a sample enrollment/certificate used by the API examples.
-- `make ldap-check` verifies the Symfony LDAP service, lists demo LDAP users and performs a bind smoke test.
+- `make ldap-check` verifies the Symfony LDAP service, lists demo LDAP users, shows roles resolved from LDAP groups and performs a bind smoke test.
 - `public/healthz.txt` is a simple infrastructure smoke endpoint for runtime verification.
-- `make reset-db` removes containers together with the PostgreSQL named volume when a clean local state is needed.
+- `make reset-db` removes containers together with the PostgreSQL and OpenLDAP named volumes when a clean local state is needed.
 - `make test` prepares the test database and runs the PHPUnit suite inside the application container.
 - `make check` runs the baseline local quality gate: PHP CS Fixer dry-run, PHPStan and PHPUnit.
 

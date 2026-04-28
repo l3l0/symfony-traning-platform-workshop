@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Security\Core\User\InMemoryUser;
 
 final class SecurityControllerTest extends WebTestCase
 {
-    private const PARTICIPANT_PASSWORD_HASH = '$2y$12$Gjp.2pRYhpcf0oXaMDjfWu9gvdKNZa3PyroXRGjiX/cCWKwUpWioq';
-    private const TRAINER_PASSWORD_HASH = '$2y$12$kO.RGSDA.Vvp4VA9tlLbSOLvxuGmJL2mDlTWNuxhErvbbGi9D85M.';
-
     public function testLoginPageIsReachable(): void
     {
         $client = static::createClient();
@@ -67,7 +64,7 @@ final class SecurityControllerTest extends WebTestCase
     public function testTrainerDashboardRejectsRegularUser(): void
     {
         $client = static::createClient();
-        $client->loginUser(new InMemoryUser('participant@example.com', self::PARTICIPANT_PASSWORD_HASH, ['ROLE_USER']));
+        $this->signIn($client, 'participant@example.com');
         $client->request('GET', '/trainer/dashboard');
 
         self::assertResponseStatusCodeSame(403);
@@ -76,11 +73,23 @@ final class SecurityControllerTest extends WebTestCase
     public function testTrainerDashboardIsReachableForTrainer(): void
     {
         $client = static::createClient();
-        $client->loginUser(new InMemoryUser('trainer@example.com', self::TRAINER_PASSWORD_HASH, ['ROLE_TRAINER']));
+        $this->signIn($client, 'trainer@example.com');
         $client->request('GET', '/trainer/dashboard');
 
         self::assertResponseIsSuccessful();
         self::assertPageTitleContains('Trainer dashboard');
         self::assertSelectorTextContains('body', 'Latest enrollments');
+    }
+
+    private function signIn(KernelBrowser $client, string $username): void
+    {
+        $client->request('GET', '/login');
+        $client->submitForm('Sign in', [
+            '_username' => $username,
+            '_password' => 'symfony-demo',
+        ]);
+
+        self::assertResponseRedirects();
+        $client->followRedirect();
     }
 }

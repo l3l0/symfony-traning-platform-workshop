@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Security\LdapGroupRoleFetcher;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -29,6 +30,7 @@ final class LdapCheckCommand extends Command
         private readonly string $usersDn,
         #[Autowire('%env(resolve:LDAP_USER_DN_PATTERN)%')]
         private readonly string $userDnPattern,
+        private readonly LdapGroupRoleFetcher $roleFetcher,
     ) {
         parent::__construct();
     }
@@ -60,17 +62,22 @@ final class LdapCheckCommand extends Command
         $this->ldap->bind($this->adminDn, $this->adminPassword);
         $entries = $this->ldap->query($this->usersDn, '(uid=*)')->execute();
         $uids = [];
+        $rolesByUser = [];
 
         foreach ($entries as $entry) {
             foreach ($entry->getAttribute('uid') ?? [] as $uid) {
                 if (is_string($uid)) {
                     $uids[] = $uid;
+                    $rolesByUser[$uid] = $this->roleFetcher->fetchRoles($entry);
                 }
             }
         }
 
         sort($uids);
         $output->writeln(sprintf('<info>LDAP users:</info> %s', implode(', ', $uids)));
+        foreach ($uids as $uid) {
+            $output->writeln(sprintf('<info>LDAP roles for %s:</info> %s', $uid, implode(', ', $rolesByUser[$uid] ?? [])));
+        }
 
         $userDn = str_replace('{user_identifier}', $user, $this->userDnPattern);
         $this->ldap->bind($userDn, $password);

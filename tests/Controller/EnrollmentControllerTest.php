@@ -6,12 +6,9 @@ namespace App\Tests\Controller;
 
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Security\Core\User\InMemoryUser;
 
 final class EnrollmentControllerTest extends WebTestCase
 {
-    private const TRAINER_PASSWORD_HASH = '$2y$12$kO.RGSDA.Vvp4VA9tlLbSOLvxuGmJL2mDlTWNuxhErvbbGi9D85M.';
-
     public function testEnrollmentFormPageRequiresAuthenticatedUser(): void
     {
         $client = static::createClient();
@@ -111,7 +108,7 @@ final class EnrollmentControllerTest extends WebTestCase
     public function testTrainerCanOpenAnyEnrollmentSummary(): void
     {
         $client = static::createClient();
-        $client->loginUser(new InMemoryUser('trainer@example.com', self::TRAINER_PASSWORD_HASH, ['ROLE_TRAINER']));
+        $this->signIn($client, 'trainer@example.com');
         $client->request('GET', '/enrollments/feedfacefeedfacefeedfacefeedface');
 
         self::assertResponseIsSuccessful();
@@ -119,11 +116,11 @@ final class EnrollmentControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Demo Candidate');
     }
 
-    private function signIn(KernelBrowser $client): void
+    private function signIn(KernelBrowser $client, string $username = 'participant@example.com'): void
     {
         $client->request('GET', '/login');
         $client->submitForm('Sign in', [
-            '_username' => 'participant@example.com',
+            '_username' => $username,
             '_password' => 'symfony-demo',
         ]);
         $client->followRedirect();

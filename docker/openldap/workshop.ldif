@@ -1,0 +1,47 @@
+dn: dc=symfony,dc=training
+objectClass: dcObject
+objectClass: organization
+dc: symfony
+o: Symfony Workshop
+
+dn: ou=users,dc=symfony,dc=training
+objectClass: organizationalUnit
+ou: users
+
+dn: ou=groups,dc=symfony,dc=training
+objectClass: organizationalUnit
+ou: groups
+
+dn: cn=participant@example.com,ou=users,dc=symfony,dc=training
+cn: participant@example.com
+sn: Participant
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+userPassword: symfony-demo
+uid: participant@example.com
+uidNumber: 1000
+gidNumber: 1000
+homeDirectory: /home/participant@example.com
+
+dn: cn=trainer@example.com,ou=users,dc=symfony,dc=training
+cn: trainer@example.com
+sn: Trainer
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+userPassword: symfony-demo
+uid: trainer@example.com
+uidNumber: 1001
+gidNumber: 1001
+homeDirectory: /home/trainer@example.com
+
+dn: cn=ROLE_USER,ou=groups,dc=symfony,dc=training
+cn: ROLE_USER
+objectClass: groupOfNames
+member: cn=participant@example.com,ou=users,dc=symfony,dc=training
+
+dn: cn=ROLE_TRAINER,ou=groups,dc=symfony,dc=training
+cn: ROLE_TRAINER
+objectClass: groupOfNames
+member: cn=trainer@example.com,ou=users,dc=symfony,dc=training
