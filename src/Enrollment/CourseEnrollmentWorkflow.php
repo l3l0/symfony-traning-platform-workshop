@@ -8,12 +8,17 @@ use App\Entity\Certificate;
 use App\Entity\Course;
 use App\Entity\Enrollment;
 use App\Entity\ExamAttempt;
+use App\Message\EnrollmentAuditRequested;
+use App\Message\EnrollmentConfirmationRequested;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 final readonly class CourseEnrollmentWorkflow
 {
-    public function __construct(private EntityManagerInterface $entityManager)
-    {
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private MessageBusInterface $messageBus,
+    ) {
     }
 
     public function enroll(Course $course, CourseEnrollmentInput $input): Enrollment
@@ -48,7 +53,29 @@ final readonly class CourseEnrollmentWorkflow
         $this->entityManager->persist($certificate);
         $this->entityManager->flush();
 
+        $this->dispatchEnrollmentMessages($enrollment);
+
         return $enrollment;
+    }
+
+    private function dispatchEnrollmentMessages(Enrollment $enrollment): void
+    {
+        $enrollmentId = $enrollment->getId();
+
+        if (null === $enrollmentId) {
+            throw new \LogicException('Enrollment must be flushed before dispatching enrollment messages.');
+        }
+
+        $this->messageBus->dispatch(new EnrollmentAuditRequested(
+            enrollmentId: $enrollmentId,
+            participantEmail: $enrollment->getParticipantEmail(),
+            courseTitle: $enrollment->getCourse()->getTitle(),
+        ));
+        $this->messageBus->dispatch(new EnrollmentConfirmationRequested(
+            enrollmentId: $enrollmentId,
+            participantEmail: $enrollment->getParticipantEmail(),
+            courseTitle: $enrollment->getCourse()->getTitle(),
+        ));
     }
 
     private function normalizeNullableString(?string $value): ?string

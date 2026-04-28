@@ -14,6 +14,7 @@ Symfony 7.4 application for a certification and education platform. The reposito
 - PHPUnit
 - API Platform / OpenAPI
 - Symfony LDAP Component
+- Symfony Messenger with sync and Doctrine async transports
 
 ## Requirements
 
@@ -84,6 +85,8 @@ make console ARGS='list'
 make logs
 make db-init
 make ldap-check
+make messenger-demo
+make messenger-consume
 make cs-check
 make cs-fix
 make phpstan
@@ -99,11 +102,14 @@ make down
 - Host `UID/GID` is passed into the build so the container can work on mounted files without the usual ownership drift.
 - `DATABASE_URL` is already wired to the local PostgreSQL container.
 - `LDAP_HOST`, `LDAP_BASE_DN`, `LDAP_USERS_DN`, `LDAP_GROUPS_DN` and `LDAP_USER_DN_PATTERN` are already wired to the local OpenLDAP container.
+- `MESSENGER_TRANSPORT_DSN` uses the Doctrine transport for the local async queue.
 - `make db-init` creates the development schema, runs migrations, and loads demo catalog fixtures.
 - `make db-init` also loads a sample enrollment/certificate used by the API examples.
 - `make ldap-check` verifies the Symfony LDAP service, lists demo LDAP users, shows roles resolved from LDAP groups and performs a bind smoke test.
+- `make messenger-demo` dispatches one sync audit message and one queued async confirmation message.
+- `make messenger-consume` handles one queued async message from the Doctrine transport.
 - `public/healthz.txt` is a simple infrastructure smoke endpoint for runtime verification.
-- `make reset-db` removes containers together with the PostgreSQL and OpenLDAP named volumes when a clean local state is needed.
+- `make reset-db` removes containers together with PostgreSQL and OpenLDAP named volumes when a clean local state is needed.
 - `make test` prepares the test database and runs the PHPUnit suite inside the application container.
 - `make check` runs the baseline local quality gate: PHP CS Fixer dry-run, PHPStan and PHPUnit.
 

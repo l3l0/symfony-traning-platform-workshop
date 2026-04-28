@@ -16,4 +16,7 @@ parameters:
             path: src/Entity/Enrollment.php
         -
             identifier: property.unusedType
+            path: src/Entity/EnrollmentMessageLog.php
+        -
+            identifier: property.unusedType
             path: src/Entity/ExamAttempt.php

@@ -8,11 +8,12 @@ DOCKER_COMPOSE ?= HOST_UID=$(UID) HOST_GID=$(GID) docker compose
 APP_SERVICE ?= app
 DB_SERVICE ?= database
 LDAP_SERVICE ?= openldap
+MESSENGER_TRANSPORT ?= async
 EXEC_APP ?= $(DOCKER_COMPOSE) exec -u www-data $(APP_SERVICE)
 EXEC_DB ?= $(DOCKER_COMPOSE) exec $(DB_SERVICE)
 ARGS ?= about
 
-.PHONY: about bash bash-root build check composer-install composer-update console cs-check cs-fix db-create db-fixtures db-init db-migrate db-ready db-shell down health help ldap-check logs phpstan phpunit ps reset-db restart start test test-db-create test-db-fixtures test-db-init test-db-migrate up
+.PHONY: about bash bash-root build check composer-install composer-update console cs-check cs-fix db-create db-fixtures db-init db-migrate db-ready db-shell down health help ldap-check logs messenger-consume messenger-demo phpstan phpunit ps reset-db restart start test test-db-create test-db-fixtures test-db-init test-db-migrate up
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "}; /^[a-zA-Z0-9_.-]+:.*## / {printf "\033[1;32m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
@@ -110,3 +111,9 @@ health: ## Smoke-check Apache/docroot via the static health endpoint
 
 ldap-check: ## Smoke-check the OpenLDAP connection through Symfony LDAP
 	$(MAKE) console ARGS='app:ldap:check'
+
+messenger-demo: ## Dispatch the demo sync and async enrollment messages
+	$(MAKE) console ARGS='app:messenger:demo'
+
+messenger-consume: ## Consume one queued Messenger message, use MESSENGER_TRANSPORT=async
+	$(MAKE) console ARGS='messenger:consume $(MESSENGER_TRANSPORT) --limit=1 -vv'
