@@ -10,6 +10,7 @@ use App\Enrollment\CourseEnrollmentWorkflow;
 use App\Entity\Enrollment;
 use App\Form\CourseEnrollmentType;
 use App\Repository\EnrollmentRepository;
+use App\Security\Voter\EnrollmentVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -56,6 +57,8 @@ final class EnrollmentController extends AbstractController
         if (!$enrollment instanceof Enrollment) {
             throw $this->createNotFoundException('Enrollment was not found.');
         }
+
+        $this->denyAccessUnlessGranted(EnrollmentVoter::VIEW, $enrollment);
 
         return $this->render('enrollment/show.html.twig', [
             'enrollment' => $enrollment,

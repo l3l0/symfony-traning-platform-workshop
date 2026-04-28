@@ -6,9 +6,12 @@ namespace App\Tests\Controller;
 
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 
 final class EnrollmentControllerTest extends WebTestCase
 {
+    private const TRAINER_PASSWORD_HASH = '$2y$12$kO.RGSDA.Vvp4VA9tlLbSOLvxuGmJL2mDlTWNuxhErvbbGi9D85M.';
+
     public function testEnrollmentFormPageRequiresAuthenticatedUser(): void
     {
         $client = static::createClient();
@@ -24,7 +27,7 @@ final class EnrollmentControllerTest extends WebTestCase
         $client->request('GET', '/catalog/symfony-foundations/enroll');
         $client->submitForm('Submit enrollment', [
             'course_enrollment[participantName]' => 'Jan Kowalski',
-            'course_enrollment[participantEmail]' => 'jan.kowalski@example.com',
+            'course_enrollment[participantEmail]' => 'participant@example.com',
             'course_enrollment[companyName]' => 'Acme Training',
             'course_enrollment[notes]' => 'Skupiam sie na sciezce certyfikacji backendowej.',
             'course_enrollment[acceptedTerms]' => '1',
@@ -37,6 +40,7 @@ final class EnrollmentControllerTest extends WebTestCase
         self::assertPageTitleContains('Enrollment summary');
         self::assertMatchesRegularExpression('#^/enrollments/[a-f0-9]{32}$#', $client->getRequest()->getPathInfo());
         self::assertSelectorTextContains('body', 'Jan Kowalski');
+        self::assertSelectorTextContains('body', 'participant@example.com');
         self::assertSelectorTextContains('body', 'Symfony Foundations');
         self::assertSelectorTextContains('body', 'Passed');
         self::assertSelectorTextContains('body', 'CERT-');
@@ -93,6 +97,26 @@ final class EnrollmentControllerTest extends WebTestCase
         $client->request('GET', '/enrollments/not-existing-token');
 
         self::assertResponseRedirects('/login');
+    }
+
+    public function testParticipantCannotOpenAnotherParticipantsSummary(): void
+    {
+        $client = static::createClient();
+        $this->signIn($client);
+        $client->request('GET', '/enrollments/feedfacefeedfacefeedfacefeedface');
+
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testTrainerCanOpenAnyEnrollmentSummary(): void
+    {
+        $client = static::createClient();
+        $client->loginUser(new InMemoryUser('trainer@example.com', self::TRAINER_PASSWORD_HASH, ['ROLE_TRAINER']));
+        $client->request('GET', '/enrollments/feedfacefeedfacefeedfacefeedface');
+
+        self::assertResponseIsSuccessful();
+        self::assertPageTitleContains('Enrollment summary');
+        self::assertSelectorTextContains('body', 'Demo Candidate');
     }
 
     private function signIn(KernelBrowser $client): void
