@@ -42,7 +42,7 @@ final class EnrollmentRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
 
-        return array_values(array_filter($results, static fn (mixed $enrollment): bool => $enrollment instanceof Enrollment));
+        return $results;
     }
 
     public function countPassedExams(): int
