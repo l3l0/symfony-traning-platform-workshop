@@ -8,12 +8,13 @@ DOCKER_COMPOSE ?= HOST_UID=$(UID) HOST_GID=$(GID) docker compose
 APP_SERVICE ?= app
 DB_SERVICE ?= database
 LDAP_SERVICE ?= openldap
+MAILCATCHER_SERVICE ?= mailcatcher
 MESSENGER_TRANSPORT ?= async
 EXEC_APP ?= $(DOCKER_COMPOSE) exec -u www-data $(APP_SERVICE)
 EXEC_DB ?= $(DOCKER_COMPOSE) exec $(DB_SERVICE)
 ARGS ?= about
 
-.PHONY: about bash bash-root behat build check composer-install composer-update console cs-check cs-fix db-create db-fixtures db-init db-migrate db-ready db-shell down health help ldap-check logs messenger-consume messenger-demo phpstan phpunit ps reset-db restart start test test-db-create test-db-fixtures test-db-init test-db-migrate up
+.PHONY: about bash bash-root behat build check composer-install composer-update console cs-check cs-fix db-create db-fixtures db-init db-migrate db-ready db-shell down health help ldap-check logs mailcatcher-url messenger-consume messenger-demo notifier-demo phpstan phpunit ps reset-db restart start test test-db-create test-db-fixtures test-db-init test-db-migrate up
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "}; /^[a-zA-Z0-9_.-]+:.*## / {printf "\033[1;32m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
@@ -35,7 +36,7 @@ ps: ## Show container status
 	$(DOCKER_COMPOSE) ps
 
 logs: ## Follow application and database logs
-	$(DOCKER_COMPOSE) logs -f $(APP_SERVICE) $(DB_SERVICE) $(LDAP_SERVICE)
+	$(DOCKER_COMPOSE) logs -f $(APP_SERVICE) $(DB_SERVICE) $(LDAP_SERVICE) $(MAILCATCHER_SERVICE)
 
 bash: ## Open a shell as www-data in the app container
 	$(EXEC_APP) bash
@@ -122,3 +123,9 @@ messenger-demo: ## Dispatch the demo sync and async enrollment messages
 
 messenger-consume: ## Consume one queued Messenger message, use MESSENGER_TRANSPORT=async
 	$(MAKE) console ARGS='messenger:consume $(MESSENGER_TRANSPORT) --limit=1 -vv'
+
+notifier-demo: ## Send a demo enrollment confirmation email through Symfony Notifier
+	$(MAKE) console ARGS='app:notifier:demo'
+
+mailcatcher-url: ## Show the local MailCatcher inbox URL
+	@echo "http://localhost:$${MAILCATCHER_HTTP_PORT:-1080}"

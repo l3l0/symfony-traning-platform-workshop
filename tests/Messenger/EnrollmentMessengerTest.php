@@ -7,6 +7,8 @@ namespace App\Tests\Messenger;
 use App\Entity\EnrollmentMessageLog;
 use App\Message\EnrollmentConfirmationRequested;
 use App\MessageHandler\EnrollmentConfirmationRequestedHandler;
+use App\Notification\EnrollmentConfirmationNotifier;
+use App\Tests\Notification\SpyNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
@@ -71,7 +73,11 @@ final class EnrollmentMessengerTest extends WebTestCase
 
         /** @var EntityManagerInterface $entityManager */
         $entityManager = $container->get(EntityManagerInterface::class);
-        $handler = new EnrollmentConfirmationRequestedHandler($entityManager);
+        $spyNotifier = new SpyNotifier();
+        $handler = new EnrollmentConfirmationRequestedHandler(
+            $entityManager,
+            new EnrollmentConfirmationNotifier($spyNotifier),
+        );
         $handler(new EnrollmentConfirmationRequested(
             enrollmentId: 999,
             participantEmail: 'worker@example.com',
@@ -85,5 +91,7 @@ final class EnrollmentMessengerTest extends WebTestCase
 
         self::assertNotEmpty($logs);
         self::assertSame('async', $logs[0]->getPayload()['handledBy'] ?? null);
+        self::assertSame('email', $logs[0]->getPayload()['notificationChannel'] ?? null);
+        self::assertSame(1, $spyNotifier->sendCount);
     }
 }

@@ -8,6 +8,7 @@ Symfony 7.4 application for a certification and education platform. The reposito
 - PHP `8.5` on `l3l0/php:8.5-apache-bookworm`
 - PostgreSQL `18.3`
 - OpenLDAP through `bitnamilegacy/openldap`
+- MailCatcher for local email capture
 - Docker Compose
 - Makefile-based local workflow
 - PHPStan and PHP CS Fixer
@@ -34,7 +35,7 @@ make
 This command:
 
 1. builds the application image,
-2. starts the application, database and OpenLDAP containers,
+2. starts the application, database, OpenLDAP and MailCatcher containers,
 3. installs Composer dependencies inside the running application container.
 
 Initialize the development schema and demo catalog data with:
@@ -59,6 +60,8 @@ Default endpoints:
 - OpenAPI spec: `http://localhost:8080/api/docs.jsonopenapi`
 - PostgreSQL: `localhost:54329`
 - OpenLDAP: `localhost:1389`
+- MailCatcher inbox: `http://localhost:1080`
+- MailCatcher SMTP: `localhost:1025`
 
 Demo users for the secured flows:
 
@@ -88,6 +91,8 @@ make db-init
 make ldap-check
 make messenger-demo
 make messenger-consume
+make notifier-demo
+make mailcatcher-url
 make behat
 make cs-check
 make cs-fix
@@ -105,11 +110,13 @@ make down
 - `DATABASE_URL` is already wired to the local PostgreSQL container.
 - `LDAP_HOST`, `LDAP_BASE_DN`, `LDAP_USERS_DN`, `LDAP_GROUPS_DN` and `LDAP_USER_DN_PATTERN` are already wired to the local OpenLDAP container.
 - `MESSENGER_TRANSPORT_DSN` uses the Doctrine transport for the local async queue.
+- `MAILER_DSN` uses MailCatcher SMTP, so demo emails are visible in the local MailCatcher inbox.
 - `make db-init` creates the development schema, runs migrations, and loads demo catalog fixtures.
 - `make db-init` also loads a sample enrollment/certificate used by the API examples.
 - `make ldap-check` verifies the Symfony LDAP service, lists demo LDAP users, shows roles resolved from LDAP groups and performs a bind smoke test.
 - `make messenger-demo` dispatches one sync audit message and one queued async confirmation message.
 - `make messenger-consume` handles one queued async message from the Doctrine transport.
+- `make notifier-demo` sends one confirmation email through Symfony Notifier and Mailer.
 - `make behat` runs acceptance criteria through the Symfony test kernel.
 - `public/healthz.txt` is a simple infrastructure smoke endpoint for runtime verification.
 - `make reset-db` removes containers together with PostgreSQL and OpenLDAP named volumes when a clean local state is needed.
@@ -118,10 +125,10 @@ make down
 
 ## Port Overrides
 
-You can override the default HTTP, PostgreSQL or OpenLDAP host ports by exporting environment variables before starting the stack:
+You can override the default HTTP, PostgreSQL, OpenLDAP or MailCatcher host ports by exporting environment variables before starting the stack:
 
 ```bash
-export APP_HTTP_PORT=8081 DATABASE_PORT=54330 LDAP_HOST_PORT=11389
+export APP_HTTP_PORT=8081 DATABASE_PORT=54330 LDAP_HOST_PORT=11389 MAILCATCHER_HTTP_PORT=1081
 make
 make health
 ```
