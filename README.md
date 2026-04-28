@@ -12,6 +12,7 @@ Symfony 7.4 application for a certification and education platform. The reposito
 - Makefile-based local workflow
 - PHPStan and PHP CS Fixer
 - PHPUnit
+- Behat with FriendOfBehat SymfonyExtension
 - API Platform / OpenAPI
 - Symfony LDAP Component
 - Symfony Messenger with sync and Doctrine async transports
@@ -87,6 +88,7 @@ make db-init
 make ldap-check
 make messenger-demo
 make messenger-consume
+make behat
 make cs-check
 make cs-fix
 make phpstan
@@ -108,10 +110,11 @@ make down
 - `make ldap-check` verifies the Symfony LDAP service, lists demo LDAP users, shows roles resolved from LDAP groups and performs a bind smoke test.
 - `make messenger-demo` dispatches one sync audit message and one queued async confirmation message.
 - `make messenger-consume` handles one queued async message from the Doctrine transport.
+- `make behat` runs acceptance criteria through the Symfony test kernel.
 - `public/healthz.txt` is a simple infrastructure smoke endpoint for runtime verification.
 - `make reset-db` removes containers together with PostgreSQL and OpenLDAP named volumes when a clean local state is needed.
 - `make test` prepares the test database and runs the PHPUnit suite inside the application container.
-- `make check` runs the baseline local quality gate: PHP CS Fixer dry-run, PHPStan and PHPUnit.
+- `make check` runs the baseline local quality gate: PHP CS Fixer dry-run, PHPStan, PHPUnit and Behat.
 
 ## Port Overrides
 

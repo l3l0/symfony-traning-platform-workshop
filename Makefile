@@ -13,7 +13,7 @@ EXEC_APP ?= $(DOCKER_COMPOSE) exec -u www-data $(APP_SERVICE)
 EXEC_DB ?= $(DOCKER_COMPOSE) exec $(DB_SERVICE)
 ARGS ?= about
 
-.PHONY: about bash bash-root build check composer-install composer-update console cs-check cs-fix db-create db-fixtures db-init db-migrate db-ready db-shell down health help ldap-check logs messenger-consume messenger-demo phpstan phpunit ps reset-db restart start test test-db-create test-db-fixtures test-db-init test-db-migrate up
+.PHONY: about bash bash-root behat build check composer-install composer-update console cs-check cs-fix db-create db-fixtures db-init db-migrate db-ready db-shell down health help ldap-check logs messenger-consume messenger-demo phpstan phpunit ps reset-db restart start test test-db-create test-db-fixtures test-db-init test-db-migrate up
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "}; /^[a-zA-Z0-9_.-]+:.*## / {printf "\033[1;32m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
@@ -61,6 +61,10 @@ phpunit: ## Run the PHPUnit test suite
 
 test: phpunit ## Run the current automated tests
 
+behat: ## Run Behat acceptance scenarios on the Symfony test kernel
+	$(MAKE) test-db-init
+	$(EXEC_APP) vendor/bin/behat --colors
+
 phpstan: ## Run PHPStan static analysis
 	$(EXEC_APP) vendor/bin/phpstan analyse --memory-limit=512M
 
@@ -74,6 +78,7 @@ check: ## Run the full quality gate for code style, static analysis and tests
 	$(MAKE) cs-check
 	$(MAKE) phpstan
 	$(MAKE) phpunit
+	$(MAKE) behat
 
 db-ready: ## Check PostgreSQL readiness
 	$(EXEC_DB) bash -lc 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
